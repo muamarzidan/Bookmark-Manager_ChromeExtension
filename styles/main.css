@@ -3,57 +3,68 @@
   --font-logo: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Light Mode Palette */
-  --bg-app: #f8fafc;
-  --bg-sidebar: #ffffff;
-  --bg-panel: #ffffff;
-  --bg-hover: #f1f5f9;
-  --bg-active: #eff6ff;
+  /* Default / Dark Mode Palette (Discord Inspired) */
+  --bg-app: #0a0d3a;          /* Deep Indigo Canvas */
+  --bg-sidebar: #1e2353;      /* Raised Indigo */
+  --bg-panel: #15193d;        /* Deep Raised Indigo */
+  --bg-hover: rgba(88, 101, 242, 0.15); /* Translucent Blurple */
+  --bg-active: #5865f2;       /* Blurple */
   
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  --text-main: #ffffff;       /* White Ink */
+  --text-muted: #94a3b8;
   --text-on-accent: #ffffff;
   
-  --accent-primary: #3b82f6;
-  --accent-secondary: #4f46e5;
-  --accent-gradient: linear-gradient(135deg, #4f46e5, #3b82f6);
-  --accent-light: rgba(59, 130, 246, 0.1);
+  --accent-primary: #5865f2;   /* Blurple */
+  --accent-secondary: #ec48bd; /* Magenta */
+  --accent-green: #35ed7e;     /* Electric Green */
+  --accent-light: rgba(88, 101, 242, 0.2);
   
-  --border-color: #e2e8f0;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --border-color: #23272a;     /* Onyx */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
   
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 12px;           /* Discord soft corner style */
+  --radius-md: 14px;
   --radius-lg: 16px;
+  --radius-xl: 40px;           /* Large panels / cards */
   
   --danger-color: #ef4444;
-  --danger-bg: rgba(239, 68, 68, 0.1);
-  --success-color: #10b981;
-  --success-bg: rgba(16, 185, 129, 0.1);
+  --danger-bg: rgba(239, 68, 68, 0.2);
+  --success-color: #35ed7e;    /* Electric Green */
+  --success-bg: rgba(53, 237, 126, 0.2);
   --warning-color: #f59e0b;
 
-  --transition-speed: 0.2s;
+  --transition-speed: 0.25s;
+
+  /* Solid Background */
+  --bg-mesh: var(--bg-app);
 }
 
-/* Dark Mode Overrides */
+/* Light Mode Overrides */
+[data-theme="light"] {
+  --bg-app: #f0f2f9;          /* Soft light-indigo canvas */
+  --bg-sidebar: #ffffff;      /* White sidebar */
+  --bg-panel: #ffffff;        /* White panel */
+  --bg-hover: rgba(88, 101, 242, 0.1); /* Translucent light Blurple */
+  --bg-active: #5865f2;       /* Blurple active background */
+  
+  --text-main: #0c0f24;       /* Dark text */
+  --text-muted: #5e6b85;
+  --border-color: #d1d5db;     /* Grey border */
+  
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.08);
+  
+  --accent-light: rgba(88, 101, 242, 0.1);
+
+  --bg-mesh: var(--bg-app);
+}
+
+/* Force dark theme for elements that are dark-first */
 [data-theme="dark"] {
-  --bg-app: #090d16;
-  --bg-sidebar: #0f172a;
-  --bg-panel: #0f172a;
-  --bg-hover: #1e293b;
-  --bg-active: #1e3a8a;
-  
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  
-  --accent-light: rgba(59, 130, 246, 0.2);
-  --border-color: #1e293b;
-  
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  /* Dark variables are already the default in :root */
 }
 
 /* Base Styles */
@@ -65,11 +76,12 @@
 
 body {
   font-family: var(--font-body);
+  background: var(--bg-mesh);
   background-color: var(--bg-app);
   color: var(--text-main);
   height: 100vh;
   overflow: hidden;
-  transition: background-color var(--transition-speed), color var(--transition-speed);
+  transition: background var(--transition-speed), background-color var(--transition-speed), color var(--transition-speed);
 }
 
 input, button {
@@ -117,9 +129,7 @@ input, button {
 }
 
 .logo-text span {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent-secondary);
 }
 
 /* Search Bar */
@@ -213,17 +223,21 @@ input, button {
   flex: 1;
   overflow: hidden;
   position: relative;
+  padding: 12px;
+  gap: 12px;
+  background-color: var(--bg-app);
 }
 
 /* Sidebar (Left Panel) */
 .sidebar-panel {
   width: 280px;
   background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: background-color var(--transition-speed), border-color var(--transition-speed);
+  transition: all var(--transition-speed);
 }
 
 .panel-header {
@@ -270,10 +284,12 @@ input, button {
 .main-panel {
   flex: 1;
   background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: background-color var(--transition-speed);
+  transition: all var(--transition-speed);
 }
 
 .main-panel-header {
@@ -349,23 +365,54 @@ input, button {
 }
 
 .btn-primary {
-  background: var(--accent-gradient);
-  color: var(--text-on-accent);
+  background: var(--accent-primary);
+  color: #ffffff;
 }
 
 .btn-primary:hover {
-  opacity: 0.95;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  background-color: #4752c4; /* Darker Blurple */
+  box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background-color: var(--bg-hover);
+  background-color: var(--bg-sidebar);
   color: var(--text-main);
   border-color: var(--border-color);
 }
 
 .btn-secondary:hover {
-  background-color: var(--border-color);
+  background-color: var(--bg-hover);
+  border-color: var(--accent-primary);
+}
+
+/* Custom styles for specific main toolbar buttons (Discord Design) */
+#btn-add-bookmark {
+  background-color: var(--accent-green);
+  color: #000000;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-speed);
+}
+
+#btn-add-bookmark:hover {
+  background-color: #2ad46d; /* slightly darker green */
+  box-shadow: 0 4px 16px rgba(53, 237, 126, 0.4);
+  transform: translateY(-1.5px);
+}
+
+#btn-new-folder {
+  background-color: var(--bg-sidebar);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-speed);
+}
+
+#btn-new-folder:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1.5px);
 }
 
 /* View Mode Toggles */
@@ -426,12 +473,14 @@ input, button {
 
 .tree-node-row:hover {
   background-color: var(--bg-hover);
+  color: var(--text-main);
 }
 
 .tree-node-row.selected {
-  background-color: var(--bg-active);
-  color: var(--accent-secondary);
+  background-color: var(--accent-primary); /* Blurple background */
+  color: #ffffff; /* White text for readability */
   font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .tree-arrow {
@@ -456,13 +505,14 @@ input, button {
 
 .tree-icon {
   margin-right: 8px;
-  color: var(--text-muted);
+  color: var(--accent-primary);
   display: flex;
   align-items: center;
 }
 
-.tree-node-row.selected .tree-icon {
-  color: var(--accent-primary);
+.tree-node-row.selected .tree-icon,
+.tree-node-row.selected .tree-arrow {
+  color: #ffffff; /* Make icon and arrow white when selected */
 }
 
 .tree-title-text {
@@ -473,17 +523,18 @@ input, button {
 }
 
 .tree-badge {
-  background-color: var(--border-color);
-  color: var(--text-muted);
+  background-color: var(--accent-secondary); /* Magenta badge */
+  color: #ffffff;
   font-size: 10px;
+  font-weight: 700;
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   margin-left: 6px;
 }
 
 .tree-node-row.selected .tree-badge {
-  background-color: var(--accent-light);
-  color: var(--accent-secondary);
+  background-color: #ffffff; /* Contrast badge when selected */
+  color: var(--accent-primary); /* Blurple text on white badge */
 }
 
 /* Inline Input styles */
@@ -537,6 +588,14 @@ input, button {
   margin-right: 16px;
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.folder-item .bookmark-item-icon {
+  color: var(--accent-primary) !important;
+}
+
+.selected-item .bookmark-item-icon {
+  color: #ffffff !important;
 }
 
 .bookmark-item-favicon {
@@ -832,7 +891,8 @@ input, button {
 }
 
 .context-menu-item:hover {
-  background-color: var(--bg-hover);
+  background-color: var(--accent-primary);
+  color: #ffffff;
 }
 
 .context-menu-item.danger {
@@ -861,10 +921,11 @@ input, button {
 }
 
 .toast {
-  background-color: var(--text-main);
-  color: var(--bg-sidebar);
+  background-color: var(--bg-sidebar); /* Raised Indigo */
+  color: var(--text-main); /* White text */
+  border: 1px solid var(--border-color);
   padding: 12px 20px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
   font-weight: 500;
@@ -883,26 +944,25 @@ input, button {
 .toast-action-btn {
   background: none;
   border: none;
-  color: var(--accent-primary);
+  color: var(--accent-secondary); /* Magenta color for action (e.g. Undo) */
   font-weight: 700;
   cursor: pointer;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 4px 8px;
-  border-radius: 4px;
-  transition: background-color var(--transition-speed);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-speed);
 }
 
 .toast-action-btn:hover {
-  background-color: rgba(59, 130, 246, 0.15);
+  background-color: rgba(236, 72, 189, 0.15); /* Soft Magenta background hover */
 }
 
 /* Skeleton Loading placeholders */
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+  background-color: var(--bg-hover);
+  animation: loading 1.5s infinite ease-in-out;
   border-radius: 4px;
 }
 
@@ -915,9 +975,8 @@ input, button {
 .skeleton-card {
   height: 120px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+  background-color: var(--bg-hover);
+  animation: loading 1.5s infinite ease-in-out;
 }
 
 /* Drag and Drop visual styles */
@@ -956,8 +1015,9 @@ input, button {
 }
 
 @keyframes loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+  100% { opacity: 0.45; }
 }
 
 /* Scrollbar styling */

@@ -1,5 +1,3 @@
-// src/bookmarkService.js
-
 const BookmarkService = {
   // Ambil seluruh tree bookmark
   getTree: async () => {

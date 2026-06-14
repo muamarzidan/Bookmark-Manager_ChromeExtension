@@ -1,6 +1,7 @@
 import BookmarkService from '../bookmarkService.js';
 import { escapeHtml, showToast } from '../utils/helpers.js';
 
+
 export default class TreeView {
   constructor(containerId) {
     this.container = document.getElementById(containerId);

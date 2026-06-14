@@ -5,7 +5,8 @@ import SearchBar from './components/SearchBar.js';
 import ContextMenu from './components/ContextMenu.js';
 import { initDragAndDrop } from './utils/dragDrop.js';
 
-// State Aplikasi Global (Akan digunakan oleh komponen lain)
+
+// State Aplikasi Global
 window.AppState = {
   currentFolderId: '1', // default ke Bookmarks Bar ('1')
   viewMode: 'list', // 'list' atau 'grid'
@@ -14,18 +15,16 @@ window.AppState = {
   clipboard: null, // Untuk fitur copy/paste (jika ada)
 };
 
-// Event DOMContentLoaded
+// Event DOMContentLoaded Semua
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('BookmarkOS inisialisasi...');
   
   // Inisialisasi Tema
   initTheme();
-  
   // Inisialisasi View Mode
   initViewMode();
 
   try {
-    // Test API chrome.bookmarks
     if (typeof chrome !== 'undefined' && chrome.bookmarks) {
       const tree = await BookmarkService.getTree();
       console.log('Berhasil mengambil data bookmarks:', tree);
@@ -43,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           updateViewModeUI();
         }
         
-        // Di Phase 2, di sini kita akan me-render komponen TreeView dan BookmarkList
+        // Di Phase 2, di sini akan merender komponen TreeView dan BookmarkList
         bootstrapApp();
       });
     } else {

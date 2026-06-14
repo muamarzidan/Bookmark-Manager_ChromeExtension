@@ -1,6 +1,7 @@
 import BookmarkService from '../bookmarkService.js';
 import { showToast } from '../utils/helpers.js';
 
+
 export default class ContextMenu {
   constructor(menuId) {
     this.menu = document.getElementById(menuId);

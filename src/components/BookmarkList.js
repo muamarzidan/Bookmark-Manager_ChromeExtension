@@ -2,6 +2,7 @@ import BookmarkService from '../bookmarkService.js';
 import { escapeHtml, showToast, isValidUrl, autoPrefixUrl } from '../utils/helpers.js';
 import Modal from './Modal.js';
 
+
 export default class BookmarkList {
   constructor(containerId, breadcrumbsId) {
     this.container = document.getElementById(containerId);
@@ -20,7 +21,6 @@ export default class BookmarkList {
 
       if (query) {
         // Mode Pencarian
-        // 1. Breadcrumbs khusus pencarian
         if (this.breadcrumbsContainer) {
           this.breadcrumbsContainer.innerHTML = `
             <span class="breadcrumb-item" data-id="${folderId}">Kembali ke Folder</span>
@@ -29,14 +29,10 @@ export default class BookmarkList {
           `;
         }
 
-        // 2. Fetch hasil pencarian
         items = await BookmarkService.search(query);
       } else {
         // Mode Folder Biasa
-        // 1. Render Breadcrumbs
         await this.renderBreadcrumbs(folderId);
-
-        // 2. Fetch isi folder
         items = await BookmarkService.getChildren(folderId);
       }
 
@@ -49,20 +45,18 @@ export default class BookmarkList {
         return;
       }
 
-      // 3. Render Items
+      // Render Items
       const viewMode = window.AppState.viewMode;
       const isGrid = viewMode === 'grid';
-      
       let html = `<div class="${isGrid ? 'bookmark-grid-mode' : 'bookmark-list-mode'}">`;
       
-      // Urutkan sub-folder dulu baru bookmark
+      // Urutkan
       const subFolders = items.filter(item => BookmarkService.isFolder(item));
       const bookmarks = items.filter(item => !BookmarkService.isFolder(item));
       const sortedItems = [...subFolders, ...bookmarks];
 
       // Caching path folder agar kueri cepat
       const folderPaths = {};
-
       for (const item of sortedItems) {
         const isFolder = BookmarkService.isFolder(item);
         
@@ -83,7 +77,7 @@ export default class BookmarkList {
           `;
           itemClass += ' folder-item';
         } else {
-          // Bookmark favicon
+          // Bookmark icon
           let domain = '';
           try {
             domain = new URL(item.url).hostname;
@@ -192,6 +186,7 @@ export default class BookmarkList {
     }
   }
 
+  // Loading component
   showLoading() {
     const isGrid = window.AppState.viewMode === 'grid';
     if (isGrid) {
@@ -214,6 +209,7 @@ export default class BookmarkList {
     }
   }
 
+  // Empty state component
   renderEmptyState() {
     this.container.innerHTML = `
       <div class="empty-state">
@@ -226,6 +222,7 @@ export default class BookmarkList {
     `;
   }
 
+  // Empty search state component
   renderEmptySearchState() {
     this.container.innerHTML = `
       <div class="empty-state">
@@ -239,6 +236,7 @@ export default class BookmarkList {
     `;
   }
 
+  // Event listeners untuk all event handler
   initEventListeners() {
     // 1. Klik pada Breadcrumbs
     if (this.breadcrumbsContainer) {
