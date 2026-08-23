@@ -43,10 +43,10 @@ export function autoPrefixUrl(url) {
 
 /**
  * Tampilkan Toast Notification kustom dengan opsional tombol aksi (e.g. Undo)
- * @param {string} message - Pesan toast
- * @param {string} [actionText] - Teks tombol aksi
- * @param {Function} [actionCallback] - Callback tombol aksi
- * @param {number} [duration=5000] - Durasi tampil (ms)
+ * @param {string} message
+ * @param {string} [actionText]
+ * @param {Function} [actionCallback]
+ * @param {number} [duration=5000]
  */
 export function showToast(message, actionText = '', actionCallback = null, duration = 5000) {
   const container = document.getElementById('toast-container');
@@ -77,7 +77,6 @@ export function showToast(message, actionText = '', actionCallback = null, durat
 
   container.appendChild(toast);
 
-  // Auto remove
   timerId = setTimeout(() => {
     toast.style.animation = 'slideOut 0.2s forwards';
     setTimeout(() => toast.remove(), 200);

@@ -8,7 +8,6 @@ export default class TreeView {
     this.initEventListeners();
   }
 
-  // Render tree view dari getTree()
   async render() {
     try {
       const tree = await BookmarkService.getTree();
@@ -21,10 +20,7 @@ export default class TreeView {
 
   buildTreeHtml(rootNode) {
     const renderNode = (node, level = 0) => {
-      // Hanya tampilkan folder (node yang tidak punya url)
       if (node.url) return '';
-
-      // Node root '0' tidak dirender secara visual, langsung render anak-anaknya
       if (node.id === '0') {
         if (!node.children) return '';
         return node.children.map(child => renderNode(child, level)).join('');
@@ -33,11 +29,8 @@ export default class TreeView {
       const hasChildrenFolders = node.children && node.children.some(child => !child.url);
       const isExpanded = window.AppState.expandedFolders.has(node.id);
       const isSelected = window.AppState.currentFolderId === node.id;
-      
-      // Hitung jumlah direct children (folder + bookmark)
       const childCount = node.children ? node.children.length : 0;
 
-      // Arrow expand/collapse
       let arrowHtml = '';
       if (hasChildrenFolders) {
         arrowHtml = `
@@ -51,13 +44,11 @@ export default class TreeView {
         arrowHtml = `<span class="tree-arrow empty"></span>`;
       }
 
-      // Ikon Folder Premium SVG
       const folderIconHtml = `
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
         </svg>
       `;
-
       const badgeHtml = childCount > 0 ? `<span class="tree-badge">${childCount}</span>` : '';
       
       let childrenHtml = '';
@@ -69,7 +60,6 @@ export default class TreeView {
         `;
       }
 
-      // Berikan kelas dan attribute untuk Drag & Drop dan seleksi
       return `
         <div class="tree-node-wrapper" data-node-id="${node.id}">
           <div class="tree-node-row ${isSelected ? 'selected' : ''}" 
@@ -90,32 +80,27 @@ export default class TreeView {
   }
 
   initEventListeners() {
-    // Event delegation untuk klik di area Tree View
     this.container.addEventListener('click', (e) => {
       const row = e.target.closest('.tree-node-row');
       const arrow = e.target.closest('[data-action="toggle-expand"]');
 
       if (arrow) {
-        // Klik pada panah expand/collapse
         e.stopPropagation();
         const id = arrow.getAttribute('data-id');
         this.toggleFolderExpand(id);
       } else if (row) {
-        // Klik pada baris folder
         const id = row.getAttribute('data-id');
         this.selectFolder(id);
       }
     });
 
-    // Double click untuk inline edit nama folder
     this.container.addEventListener('dblclick', (e) => {
       const titleEl = e.target.closest('.tree-title-text');
       if (titleEl) {
         e.stopPropagation();
+        
         const row = titleEl.closest('.tree-node-row');
         const id = row.getAttribute('data-id');
-        
-        // Proteksi: jangan ijinkan edit root folders ("0", "1", "2" dll jika ada di PRD)
         if (id === '0' || id === '1' || id === '2' || id === '3') {
           showToast('Folder sistem tidak dapat diganti nama');
           return;
@@ -125,15 +110,14 @@ export default class TreeView {
       }
     });
 
-    // Dengarkan event update dari luar (misal setelah CRUD atau navigasi dari panel kanan)
+    // Listen event update dari luar (misal setelah CRUD atau navigasi dari panel kanan)
     document.addEventListener('folderchange', () => {
       this.render();
     });
   }
 
-  // Logika inline edit untuk TreeView
   startInlineEdit(titleEl, id) {
-    if (titleEl.querySelector('input')) return; // Sedang mengedit
+    if (titleEl.querySelector('input')) return;
 
     const originalValue = titleEl.textContent;
     const input = document.createElement('input');
@@ -141,30 +125,25 @@ export default class TreeView {
     input.className = 'inline-edit-input';
     input.value = originalValue;
 
-    // Bersihkan isi titleEl dan masukkan input
     titleEl.innerHTML = '';
     titleEl.appendChild(input);
     input.focus();
     input.select();
 
     let finished = false;
-
     const finishEdit = async (save) => {
       if (finished) return;
       finished = true;
 
       const newValue = input.value.trim();
-
       if (save && newValue && newValue !== originalValue) {
         try {
           await BookmarkService.updateTitle(id, newValue);
           titleEl.textContent = newValue;
           showToast('Nama folder berhasil diperbarui');
           
-          // Trigger update agar komponen lain (seperti panel kanan & breadcrumb) tahu perubahan ini
           document.dispatchEvent(new CustomEvent('folderchange'));
         } catch (error) {
-          console.error('Gagal update folder title:', error);
           showToast('Gagal mengubah nama folder');
           titleEl.textContent = originalValue;
         }
@@ -173,7 +152,6 @@ export default class TreeView {
       }
     };
 
-    // Keyboard & blur events
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         finishEdit(true);
@@ -194,7 +172,6 @@ export default class TreeView {
       window.AppState.expandedFolders.add(id);
     }
 
-    // Simpan status expanded ke local storage
     chrome.storage.local.set({ 
       expandedFolders: Array.from(window.AppState.expandedFolders) 
     });
@@ -204,13 +181,10 @@ export default class TreeView {
 
   selectFolder(id) {
     window.AppState.currentFolderId = id;
-    
-    // Simpan folder aktif terakhir
     chrome.storage.local.set({ lastFolderId: id });
     
     this.render();
 
-    // Beritahu panel kanan untuk update
     document.dispatchEvent(new CustomEvent('folderselected', { detail: { folderId: id } }));
   }
 }

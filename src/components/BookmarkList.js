@@ -10,7 +10,6 @@ export default class BookmarkList {
     this.initEventListeners();
   }
 
-  // Render isi folder aktif atau hasil pencarian
   async render() {
     const query = window.AppState.searchQuery;
     const folderId = window.AppState.currentFolderId;
@@ -20,7 +19,6 @@ export default class BookmarkList {
       let items = [];
 
       if (query) {
-        // Mode Pencarian
         if (this.breadcrumbsContainer) {
           this.breadcrumbsContainer.innerHTML = `
             <span class="breadcrumb-item" data-id="${folderId}">Kembali ke Folder</span>
@@ -31,7 +29,6 @@ export default class BookmarkList {
 
         items = await BookmarkService.search(query);
       } else {
-        // Mode Folder Biasa
         await this.renderBreadcrumbs(folderId);
         items = await BookmarkService.getChildren(folderId);
       }
@@ -45,17 +42,13 @@ export default class BookmarkList {
         return;
       }
 
-      // Render Items
       const viewMode = window.AppState.viewMode;
       const isGrid = viewMode === 'grid';
       let html = `<div class="${isGrid ? 'bookmark-grid-mode' : 'bookmark-list-mode'}">`;
-      
-      // Urutkan
       const subFolders = items.filter(item => BookmarkService.isFolder(item));
       const bookmarks = items.filter(item => !BookmarkService.isFolder(item));
       const sortedItems = [...subFolders, ...bookmarks];
 
-      // Caching path folder agar kueri cepat
       const folderPaths = {};
       for (const item of sortedItems) {
         const isFolder = BookmarkService.isFolder(item);
@@ -64,11 +57,9 @@ export default class BookmarkList {
         let urlHtml = '';
         let itemClass = isGrid ? 'bookmark-item-card' : 'bookmark-item-row';
         
-        // Tandai jika sedang diseleksi
         if (window.AppState.selectedItemId === item.id) {
           itemClass += ' selected-item';
         }
-
         if (isFolder) {
           iconHtml = `
             <svg width="${isGrid ? '32' : '18'}" height="${isGrid ? '32' : '18'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -77,7 +68,6 @@ export default class BookmarkList {
           `;
           itemClass += ' folder-item';
         } else {
-          // Bookmark icon
           let domain = '';
           try {
             domain = new URL(item.url).hostname;
@@ -105,7 +95,6 @@ export default class BookmarkList {
           }
         }
 
-        // Tampilkan path folder asal jika dalam mode pencarian
         let pathHtml = '';
         if (query && item.parentId) {
           let pathText = folderPaths[item.parentId];
@@ -150,14 +139,12 @@ export default class BookmarkList {
     }
   }
 
-  // Render Breadcrumbs navigasi
   async renderBreadcrumbs(folderId) {
     if (!this.breadcrumbsContainer) return;
 
     try {
       const trail = [];
       let currentId = folderId;
-      
       while (currentId && currentId !== '0') {
         const [node] = await BookmarkService.get(currentId);
         trail.unshift(node);
@@ -168,7 +155,6 @@ export default class BookmarkList {
       trail.forEach((node, index) => {
         const isActive = index === trail.length - 1;
         const displayName = node.title || (node.id === '1' ? 'Bookmarks Bar' : 'Root');
-        
         if (isActive) {
           html += `<span class="breadcrumb-item active">${escapeHtml(displayName)}</span>`;
         } else {
@@ -186,7 +172,6 @@ export default class BookmarkList {
     }
   }
 
-  // Loading component
   showLoading() {
     const isGrid = window.AppState.viewMode === 'grid';
     if (isGrid) {
@@ -209,7 +194,6 @@ export default class BookmarkList {
     }
   }
 
-  // Empty state component
   renderEmptyState() {
     this.container.innerHTML = `
       <div class="empty-state">
@@ -222,7 +206,6 @@ export default class BookmarkList {
     `;
   }
 
-  // Empty search state component
   renderEmptySearchState() {
     this.container.innerHTML = `
       <div class="empty-state">
@@ -325,17 +308,17 @@ export default class BookmarkList {
       }
     });
 
-    // Dengarkan event folder terpilih dari Tree View kiri
+    // Event folder terpilih dari Tree View kiri
     document.addEventListener('folderselected', (e) => {
       this.render();
     });
 
-    // Dengarkan event perubahan mode tampilan (List / Grid)
+    // Event perubahan mode tampilan (List / Grid)
     document.addEventListener('viewmodechange', () => {
       this.render();
     });
 
-    // Dengarkan event update data bookmark dari luar
+    // Event update data bookmark dari luar
     document.addEventListener('folderchange', () => {
       this.render();
     });
@@ -345,7 +328,6 @@ export default class BookmarkList {
     if (btnNewFolder) {
       btnNewFolder.addEventListener('click', () => this.createNewFolder());
     }
-
     // Tombol "+ Tambah Bookmark" di panel kanan toolbar
     const btnAddBookmark = document.getElementById('btn-add-bookmark');
     if (btnAddBookmark) {
@@ -371,7 +353,6 @@ export default class BookmarkList {
         if (titleEl) {
           const itemEl = titleEl.closest('[data-id]');
           const type = itemEl.getAttribute('data-type');
-          
           if (type === 'folder' && (selectedId === '0' || selectedId === '1' || selectedId === '2' || selectedId === '3')) {
             showToast('Folder sistem tidak dapat diganti nama');
             return;
@@ -405,7 +386,6 @@ export default class BookmarkList {
     window.AppState.currentFolderId = id;
     chrome.storage.local.set({ lastFolderId: id });
     
-    // Render diri sendiri
     this.render();
     
     // Trigger update di Tree View (untuk highlight item terpilih)
@@ -413,7 +393,7 @@ export default class BookmarkList {
   }
 
   startInlineEdit(el, id, type, field = 'title') {
-    if (el.querySelector('input')) return; // Sedang mengedit
+    if (el.querySelector('input')) return;
 
     const originalValue = el.textContent;
     const input = document.createElement('input');
@@ -427,7 +407,6 @@ export default class BookmarkList {
     input.select();
 
     let finished = false;
-
     const finishEdit = async (save) => {
       if (finished) return;
       finished = true;
@@ -452,7 +431,6 @@ export default class BookmarkList {
             showToast('URL berhasil diperbarui');
           }
           
-          // Trigger event agar folder/tree lain tahu
           document.dispatchEvent(new CustomEvent('folderchange'));
         } catch (error) {
           console.error(`Gagal update bookmark ${field}:`, error);
@@ -464,7 +442,6 @@ export default class BookmarkList {
       }
     };
 
-    // Keyboard & blur events
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         finishEdit(true);
@@ -484,17 +461,13 @@ export default class BookmarkList {
     try {
       const newFolder = await BookmarkService.createFolder(parentId, tempTitle);
       
-      // Expand folder induk di tree kiri agar nanti terlihat
       window.AppState.expandedFolders.add(parentId);
       chrome.storage.local.set({ expandedFolders: Array.from(window.AppState.expandedFolders) });
 
-      // Rerender panel kanan
       await this.render();
       
-      // Rerender tree kiri
       document.dispatchEvent(new CustomEvent('folderchange'));
       
-      // Cari element folder baru di panel kanan
       const itemEl = this.container.querySelector(`[data-id="${newFolder.id}"]`);
       if (itemEl) {
         const titleEl = itemEl.querySelector('.bookmark-item-title');
@@ -529,7 +502,6 @@ export default class BookmarkList {
       finished = true;
 
       const newValue = input.value.trim();
-
       if (save && newValue) {
         try {
           await BookmarkService.updateTitle(id, newValue);
@@ -543,7 +515,6 @@ export default class BookmarkList {
           document.dispatchEvent(new CustomEvent('folderchange'));
         }
       } else {
-        // Hapus folder jika dibatalkan (Escape atau kosong)
         try {
           await BookmarkService.remove(id);
           showToast('Pembuatan folder dibatalkan');
@@ -611,7 +582,7 @@ export default class BookmarkList {
           showToast('Bookmark berhasil ditambahkan');
           await this.render();
           document.dispatchEvent(new CustomEvent('folderchange'));
-          return true; // close modal
+          return true;
         } catch (error) {
           console.error('Gagal membuat bookmark:', error);
           showToast('Gagal menambahkan bookmark');
@@ -684,7 +655,7 @@ export default class BookmarkList {
           });
 
           document.dispatchEvent(new CustomEvent('folderchange'));
-          return true; // close modal
+          return true;
         }
       );
 

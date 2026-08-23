@@ -8,8 +8,6 @@ export default class SearchBar {
 
   initEventListeners() {
     if (!this.input) return;
-
-    // Listen input dengan debounce 300ms
     this.input.addEventListener('input', () => {
       const value = this.input.value.trim();
       this.toggleClearButton(value.length > 0);
@@ -18,10 +16,9 @@ export default class SearchBar {
       
       this.debounceTimer = setTimeout(() => {
         this.performSearch(value);
-      }, 300);
+      }, 500);
     });
 
-    // Tombol clear search diklik
     if (this.clearBtn) {
       this.clearBtn.addEventListener('click', () => {
         this.clearSearch();
@@ -30,13 +27,10 @@ export default class SearchBar {
 
     // Keyboard shortcuts (Escape to clear, Ctrl+F to focus)
     document.addEventListener('keydown', (e) => {
-      // Escape saat input sedang fokus
       if (e.key === 'Escape' && document.activeElement === this.input) {
         this.clearSearch();
         this.input.blur();
       }
-
-      // Ctrl + F / Cmd + F untuk fokus ke search bar
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
         e.preventDefault();
         this.input.focus();
@@ -63,7 +57,7 @@ export default class SearchBar {
     window.AppState.searchQuery = query;
     
     // Trigger update di BookmarkList & TreeView jika diperlukan
-    // Jika query kosong, kita kembalikan render ke folder aktif asal
+    // Jika query kosong, kembalikan render ke folder aktif asal
     if (window.AppComponents && window.AppComponents.bookmarkList) {
       window.AppComponents.bookmarkList.render();
     }

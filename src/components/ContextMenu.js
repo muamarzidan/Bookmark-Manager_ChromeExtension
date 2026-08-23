@@ -10,7 +10,7 @@ export default class ContextMenu {
     this.initGlobalListeners();
   }
 
-  // Registrasikan event listener klik kanan pada area tree view dan panel kanan
+  // Registrasi event listener klik kanan pada area tree view dan panel kanan
   bindTo(container, selector, typeExtractor) {
     container.addEventListener('contextmenu', (e) => {
       const target = e.target.closest(selector);
@@ -37,8 +37,6 @@ export default class ContextMenu {
 
   show(x, y, type) {
     this.menu.innerHTML = this.buildMenuHtml(type);
-    
-    // Sesuaikan posisi agar tidak keluar dari window
     this.menu.style.display = 'block';
     
     const menuWidth = this.menu.offsetWidth;
@@ -48,7 +46,6 @@ export default class ContextMenu {
 
     let left = x;
     let top = y;
-
     if (x + menuWidth > windowWidth) {
       left = windowWidth - menuWidth - 8;
     }
@@ -72,10 +69,8 @@ export default class ContextMenu {
       }
     });
 
-    // Sembunyikan menu saat scroll
     document.addEventListener('scroll', () => this.hide(), true);
 
-    // Event listener untuk klik item menu kustom
     this.menu.addEventListener('click', (e) => {
       const item = e.target.closest('.context-menu-item');
       if (!item) return;
@@ -155,9 +150,7 @@ export default class ContextMenu {
         const [node] = await BookmarkService.get(id);
         if (node.url) chrome.tabs.create({ url: node.url });
       } 
-      
       else if (action === 'edit-title') {
-        // Trigger inline edit title di panel kanan
         const titleEl = document.querySelector(`[data-id="${id}"] .bookmark-item-title, [data-id="${id}"] .tree-title-text`);
         if (titleEl) {
           if (titleEl.classList.contains('tree-title-text')) {
@@ -167,14 +160,12 @@ export default class ContextMenu {
           }
         }
       } 
-      
       else if (action === 'edit-url') {
         const urlEl = document.querySelector(`[data-id="${id}"] .bookmark-item-url`);
         if (urlEl) {
           listComponent.startInlineEdit(urlEl, id, 'bookmark', 'url');
         }
       } 
-      
       else if (action === 'copy-url') {
         const [node] = await BookmarkService.get(id);
         if (node.url) {
@@ -182,11 +173,9 @@ export default class ContextMenu {
           showToast('URL berhasil disalin ke clipboard');
         }
       } 
-      
       else if (action === 'delete') {
         await listComponent.deleteItem(id);
       } 
-      
       else if (action === 'open-all') {
         const items = await BookmarkService.getChildren(id);
         const bookmarks = items.filter(item => !BookmarkService.isFolder(item));
@@ -199,18 +188,14 @@ export default class ContextMenu {
         });
         showToast(`Membuka ${bookmarks.length} tab...`);
       } 
-      
       else if (action === 'new-bookmark') {
-        // Set folder aktif ke target klik kanan lalu buka modal
         window.AppState.currentFolderId = id;
         listComponent.showAddBookmarkModal();
       } 
-      
       else if (action === 'new-folder') {
         window.AppState.currentFolderId = id;
         listComponent.createNewFolder();
       }
-
     } catch (error) {
       console.error(`Gagal mengeksekusi aksi context menu (${action}):`, error);
       showToast('Gagal menjalankan aksi');

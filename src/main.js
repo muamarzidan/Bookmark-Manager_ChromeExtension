@@ -19,9 +19,7 @@ window.AppState = {
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('BookmarkOS inisialisasi...');
   
-  // Inisialisasi Tema
   initTheme();
-  // Inisialisasi View Mode
   initViewMode();
 
   try {
@@ -29,7 +27,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       const tree = await BookmarkService.getTree();
       console.log('Berhasil mengambil data bookmarks:', tree);
       
-      // Ambil folder terakhir yang dibuka dari storage
       chrome.storage.local.get(['lastFolderId', 'expandedFolders', 'viewMode'], (result) => {
         if (result.lastFolderId) {
           window.AppState.currentFolderId = result.lastFolderId;
@@ -42,7 +39,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           updateViewModeUI();
         }
         
-        // Di Phase 2, di sini akan merender komponen TreeView dan BookmarkList
         bootstrapApp();
       });
     } else {
@@ -54,18 +50,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-// Fungsi untuk Inisialisasi & Pengaturan Tema (Light / Dark)
 function initTheme() {
   const themeToggle = document.getElementById('theme-toggle');
   const sunIcon = themeToggle.querySelector('.sun-icon');
   const moonIcon = themeToggle.querySelector('.moon-icon');
   
-  // Ambil tema tersimpan atau cek preferences OS
   chrome.storage.local.get(['theme'], (result) => {
     let theme = result.theme;
-    
     if (!theme) {
-      // Cek system preference OS
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       theme = prefersDark ? 'dark' : 'light';
     }
@@ -78,7 +70,6 @@ function initTheme() {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     applyTheme(newTheme);
     
-    // Simpan ke storage
     chrome.storage.local.set({ theme: newTheme });
   });
 
@@ -94,7 +85,6 @@ function initTheme() {
   }
 }
 
-// Fungsi untuk Inisialisasi View Mode (List / Grid)
 function initViewMode() {
   const btnList = document.getElementById('view-mode-list');
   const btnGrid = document.getElementById('view-mode-grid');
@@ -102,7 +92,6 @@ function initViewMode() {
   btnList.addEventListener('click', () => {
     setViewMode('list');
   });
-
   btnGrid.addEventListener('click', () => {
     setViewMode('grid');
   });
@@ -113,7 +102,6 @@ function setViewMode(mode) {
   chrome.storage.local.set({ viewMode: mode });
   updateViewModeUI();
   
-  // Trigger re-render list jika komponen sudah terdefinisi
   const event = new CustomEvent('viewmodechange', { detail: mode });
   document.dispatchEvent(event);
 }
@@ -131,29 +119,22 @@ function updateViewModeUI() {
   }
 }
 
-// Bootstrap Komponen Utama (Akan diisi fungsionalitasnya di Phase 2)
 function bootstrapApp() {
-  // Inisialisasi TreeView
   const treeView = new TreeView('folder-tree-root');
   treeView.render();
 
-  // Inisialisasi BookmarkList
   const bookmarkList = new BookmarkList('bookmark-list-container', 'breadcrumbs');
   bookmarkList.render();
 
-  // Inisialisasi SearchBar
   const searchBar = new SearchBar('global-search', 'clear-search');
 
-  // Inisialisasi ContextMenu kustom
   const contextMenu = new ContextMenu('context-menu');
   
-  // Bind Context Menu ke sidebar (TreeView)
   const treeContainer = document.getElementById('folder-tree-root');
   if (treeContainer) {
     contextMenu.bindTo(treeContainer, '.tree-node-row', () => 'folder');
   }
 
-  // Bind Context Menu ke panel kanan (BookmarkList)
   const listContainer = document.getElementById('bookmark-list-container');
   if (listContainer) {
     contextMenu.bindTo(listContainer, '.bookmark-item-row, .bookmark-item-card', (target) => {
@@ -161,10 +142,8 @@ function bootstrapApp() {
     });
   }
   
-  // Inisialisasi Drag and Drop
   initDragAndDrop();
   
-  // Daftarkan referensi komponen secara global agar bisa diakses jika dibutuhkan
   window.AppComponents = {
     treeView,
     bookmarkList,
@@ -172,7 +151,6 @@ function bootstrapApp() {
     contextMenu
   };
 
-  // Tombol sidebar "+ New Folder" untuk membuat folder di folder aktif saat ini
   const btnSidebarNewFolder = document.getElementById('sidebar-new-folder');
   if (btnSidebarNewFolder) {
     btnSidebarNewFolder.addEventListener('click', () => {
@@ -181,7 +159,6 @@ function bootstrapApp() {
   }
 }
 
-// Notifikasi error jika dijalankan di luar konteks Chrome Extension
 function showMockAlert() {
   const container = document.getElementById('bookmark-list-container');
   if (container) {
